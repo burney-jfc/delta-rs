@@ -35,7 +35,7 @@ arrow-ord = { version = "56.2" }
 arrow-row = { version = "56.2" }
 arrow-schema = { version = "56.2" }
 arrow-select = { version = "56.2" }
-object_store = { version = "0.12.1" }
+object_store = { version = "0.12.4" }
 parquet = { version = "56.2" }
 
 # datafusion
@@ -72,6 +72,9 @@ opentelemetry-otlp = { version = "0.31", features = ["http-proto"] }
 opentelemetry_sdk = { version = "0.31", features = ["rt-tokio"] }
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 num_cpus = { version = "1" }
+
+[patch.crates-io]
+object_store = { git= "http://github.com/burney-jfc/arrow-rs-object-store.git"}
 
 [workspace.metadata.typos]
 files.extend-exclude = ["CHANGELOG.md", "crates/benchmarks/queries/tpcds/*.sql"]
