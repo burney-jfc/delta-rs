@@ -59,18 +59,25 @@ impl ObjectStoreFactory for MountFactory {
                 }
                 // We need to convert the dbfs url to a file url
                 Url::parse(&format!("file:///dbfs{}", url.path())).unwrap();
-                let store = Arc::new(file::MountFileStorageBackend::try_new()?) as ObjectStoreRef;
+                let store = Arc::new(file::MountFileStorageBackend::try_new(None)?) as ObjectStoreRef;
                 Ok((store, Path::from("/")))
             }
             "file" => {
+                let (ob_store, prefix) = object_store::parse_url_opts(url, mount_config)?;
                 if allow_unsafe_rename {
-                    let store =
-                        Arc::new(file::MountFileStorageBackend::try_new()?) as ObjectStoreRef;
-                    let prefix = Path::from_filesystem_path(url.to_file_path().unwrap())?;
+                    #[cfg(target_os = "windows")]
+                    let store = {
+                        if url.has_host() {
+                            Arc::new(file::MountFileStorageBackend::try_new(Some(LocalFileSystem::new_for_windows_unc(url.clone())?))?) as ObjectStoreRef
+                        } else {
+                            Arc::new(file::MountFileStorageBackend::try_new(None)?) as ObjectStoreRef
+                        }
+                    };
+                    #[cfg(not(target_os = "windows"))]
+                    let store = Arc::new(file::MountFileStorageBackend::try_new(None)?) as ObjectStoreRef;
                     Ok((store, prefix))
                 } else {
-                    let store = Arc::new(LocalFileSystem::new()) as ObjectStoreRef;
-                    let prefix = Path::from_filesystem_path(url.to_file_path().unwrap())?;
+                    let store = Arc::from(ob_store) as ObjectStoreRef;
                     Ok((store, prefix))
                 }
             }
