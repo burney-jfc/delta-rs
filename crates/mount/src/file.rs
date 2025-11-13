@@ -111,17 +111,19 @@ pub struct MountFileStorageBackend {
 
 impl MountFileStorageBackend {
     /// Creates a new MountFileStorageBackend.
-    pub fn try_new() -> ObjectStoreResult<Self> {
+    pub fn try_new(object_store: Option<LocalFileSystem>) -> ObjectStoreResult<Self> {
         Ok(Self {
-            inner: Arc::new(LocalFileSystem::new()),
+            inner: if let Some(obj_store) = object_store {
+                Arc::from(obj_store)
+            } else {
+                Arc::new(LocalFileSystem::new())
+            },
         })
     }
 
     /// Return an absolute filesystem path of the given location
     fn path_to_filesystem(&self, location: &ObjectStorePath) -> String {
-        let mut url = url::Url::parse("file:///").unwrap();
-        url.set_path(location.as_ref());
-        url.to_file_path().unwrap().to_str().unwrap().to_owned()
+        self.inner.path_to_filesystem(location).unwrap().into_os_string().into_string().unwrap()
     }
 }
 
