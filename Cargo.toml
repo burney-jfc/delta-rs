@@ -74,7 +74,7 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 num_cpus = { version = "1" }
 
 [patch.crates-io]
-object_store = { git= "http://github.com/burney-jfc/arrow-rs-object-store.git"}
+object_store = { git= "http://github.com/burney-jfc/arrow-rs-object-store.git", branch="UNC-Fix"}
 
 [workspace.metadata.typos]
 files.extend-exclude = ["CHANGELOG.md", "crates/benchmarks/queries/tpcds/*.sql"]
